@@ -1,6 +1,6 @@
 import {View, Text} from '@tarojs/components'
 import {useDidShow} from '@tarojs/taro'
-import {tabBarStore} from "@/utils/tabbar-store";
+import {tabBarStore} from "@/store/tabbar-store";
 
 export default function Oneself() {
 

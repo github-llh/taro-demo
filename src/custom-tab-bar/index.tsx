@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react'
 import Taro from '@tarojs/taro'
 import {CoverView, CoverImage} from '@tarojs/components'
-import {tabBarStore} from "@/utils/tabbar-store";
+import {tabBarStore} from "@/store/tabbar-store";
 import './index.scss'
 
 export default function CustomTabBar() {
@@ -18,8 +18,7 @@ export default function CustomTabBar() {
 		if (currentPages.length > 0) {
 			const currentRoute = currentPages[currentPages.length - 1].route
 			const matchedIndex = state.list.findIndex(item =>
-				item.pagePath === currentRoute ||
-				`/${item.pagePath}` === currentRoute
+				item.pagePath === currentRoute || `/${item.pagePath}` === currentRoute
 			)
 			if (matchedIndex >= 0 && state.selected !== matchedIndex) {
 				tabBarStore.setSelected(matchedIndex)
