@@ -1,20 +1,17 @@
-import {useMemo} from 'react'
 import {View, Text} from '@tarojs/components'
-import Taro, {useDidShow} from '@tarojs/taro'
-
-import type CustomTabBar from '@/custom-tab-bar'
+import {useDidShow} from '@tarojs/taro'
+import {tabBarStore} from "@/utils/tabbar-store";
 
 export default function Order() {
-  const page = useMemo(() => Taro.getCurrentInstance().page, [])
 
-  useDidShow(() => {
-    const tabbar = Taro.getTabBar<CustomTabBar>(page)
-    tabbar?.setSelected(3)
-  })
+	useDidShow(() => {
+		// 页面显示时更新TabBar状态
+		tabBarStore.setSelected(3)
+	})
 
-  return (
-    <View className='index'>
-      <Text>我是order！</Text>
-    </View>
-  )
+	return (
+		<View className='index'>
+			<Text>我是order！</Text>
+		</View>
+	)
 }

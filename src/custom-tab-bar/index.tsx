@@ -1,82 +1,53 @@
-import {Component} from 'react'
+import {useEffect, useState} from 'react'
 import Taro from '@tarojs/taro'
 import {CoverView, CoverImage} from '@tarojs/components'
-
+import {tabBarStore} from "@/utils/tabbar-store";
 import './index.scss'
 
-export default class Index extends Component {
-  state = {
-    selected: 0,
-    color: '#000000',
-    selectedColor: '#DC143C',
-    list: [
-      {
-        pagePath: 'pages/index/index',
-        selectedIconPath: '../static/images/tabbar_home_on.png',
-        iconPath: '../static/images/tabbar_home.png',
-        text: '首页'
-      },
-      {
-        pagePath: 'pages/cookbook/cookbook',
-        selectedIconPath: '../static/images/logo.png',
-        iconPath: '../static/images/logo.png',
-        text: '点单'
-      },
-      {
-        pagePath: 'pages/square/square',
-        selectedIconPath: '../static/images/logo.png',
-        iconPath: '../static/images/logo.png',
-        text: '广场'
-      },
-      {
-        pagePath: 'pages/order/order',
-        selectedIconPath: '../static/images/logo.png',
-        iconPath: '../static/images/logo.png',
-        text: '订单'
-      },
-      {
-        pagePath: 'pages/oneself/oneself',
-        selectedIconPath: '../static/images/logo.png',
-        iconPath: '../static/images/logo.png',
-        text: '我的'
-      },
-      {
-        pagePath: 'pages/videos/videos',
-        selectedIconPath: '../static/images/logo.png',
-        iconPath: '../static/images/logo.png',
-        text: '视频'
-      }
-    ]
-  }
+export default function CustomTabBar() {
+	const [state, setState] = useState(tabBarStore.getState())
 
-  switchTab(index, url) {
-    console.log("url",url)
-    const fullPath = url.startsWith('/') ? url : `/${url}`
-    Taro.switchTab({ url: fullPath })
-    this.setSelected(index)
-  }
+	useEffect(() => {
+		// 订阅状态变化
+		const unsubscribe = tabBarStore.subscribe(() => {
+			setState(tabBarStore.getState())
+		})
 
-  setSelected(idx: number) {
-    this.setState({
-      selected: idx
-    })
-  }
+		// 初始化时同步路由
+		const currentPages = Taro.getCurrentPages()
+		if (currentPages.length > 0) {
+			const currentRoute = currentPages[currentPages.length - 1].route
+			const matchedIndex = state.list.findIndex(item =>
+				item.pagePath === currentRoute ||
+				`/${item.pagePath}` === currentRoute
+			)
+			if (matchedIndex >= 0 && state.selected !== matchedIndex) {
+				tabBarStore.setSelected(matchedIndex)
+			}
+		}
 
-  render() {
-    const {list, selected, color, selectedColor} = this.state
+		return unsubscribe
+	}, [state.list, state.selected])
 
-    return (
-      <CoverView className='tab-bar'>
-        <CoverView className='tab-bar-border'></CoverView>
-        {list.map((item, index) => {
-          return (
-            <CoverView key={index} className='tab-bar-item' onClick={this.switchTab.bind(this, index, item.pagePath)}>
-              <CoverImage src={selected === index ? item.selectedIconPath : item.iconPath} />
-              <CoverView style={{color: selected === index ? selectedColor : color}} >{item.text}</CoverView>
-            </CoverView>
-          )
-        })}
-      </CoverView>
-    )
-  }
+	const switchTab = (index: number, url: string) => {
+		const fullPath = url.startsWith('/') ? url : `/${url}`
+		Taro.switchTab({url: fullPath}).then(() => {
+			tabBarStore.setSelected(index)
+		})
+	}
+
+	return (
+		<CoverView className='tab-bar'>
+			<CoverView className='tab-bar-border'></CoverView>
+			{state.list.map((item, index) => (
+				<CoverView key={index} className='tab-bar-item' onClick={() => switchTab(index, item.pagePath)}>
+					<CoverImage src={state.selected === index ? item.selectedIconPath : item.iconPath} />
+					<CoverView style={{color: state.selected === index ? state.selectedColor : state.color}}>
+						{item.text}
+					</CoverView>
+				</CoverView>
+			))}
+		</CoverView>
+	)
 }
+
